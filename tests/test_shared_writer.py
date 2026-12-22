@@ -216,7 +216,7 @@ def test_a_newer_core_takes_the_library_from_an_older_writer(tmp_path, home):
     finally:
         if old.poll() is None:
             old.kill()
-        old.communicate()
+        old.wait()
     with Library.open(root):
         pass
 
@@ -236,4 +236,4 @@ def test_takeover_can_be_switched_off(tmp_path, home, monkeypatch):
     finally:
         if old.poll() is None:
             old.kill()
-        old.communicate()
+        old.wait()
