@@ -176,3 +176,64 @@ def test_both_clients_hear_a_download_from_either(lib, src):
     conn.close()
     thread.join(timeout=10)
     assert not thread.is_alive()
+
+
+OLD_WRITER = """
+import sys
+from pyheliofits.core.library import Library
+from pyheliofits.core.rpc import Server
+with Library.open(sys.argv[1]) as lib:
+    server = Server(lib)
+    del server.methods["layer.upgrade"]  # a core from before Use FITS
+    server.serve(shared=True)
+"""
+
+
+def _old_writer(root, home):
+    env = {**os.environ, "HFCORE_HOME": str(home),
+           "PYTHONPATH": os.pathsep.join([str(SRC), os.environ.get("PYTHONPATH", "")])}
+    proc = subprocess.Popen([sys.executable, "-c", OLD_WRITER, str(root)], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+    for _ in range(200):
+        if (Path(root) / share.ENDPOINT).exists():
+            break
+        time.sleep(0.05)
+    return proc
+
+
+def test_a_newer_core_takes_the_library_from_an_older_writer(tmp_path, home):
+    root = tmp_path / "library"
+    old = _old_writer(root, home)
+    try:
+        assert "layer.upgrade" not in share.writer_hello(root)["methods"]
+        studio = Core(root, home)
+        hello = studio.call("core.hello")
+        assert "layer.upgrade" in hello["methods"]  # a relay would have answered with the old writer's list
+        assert old.wait(timeout=30) is not None  # the old writer was asked to end
+        studio.end_input()
+        assert studio.wait() == 0, studio.stderr
+        assert "taking the library over" in studio.stderr
+    finally:
+        if old.poll() is None:
+            old.kill()
+        old.communicate()
+    with Library.open(root):
+        pass
+
+
+def test_takeover_can_be_switched_off(tmp_path, home, monkeypatch):
+    root = tmp_path / "library"
+    monkeypatch.setenv("HFCORE_TAKEOVER", "0")
+    old = _old_writer(root, home)
+    try:
+        studio = Core(root, home)
+        assert "layer.upgrade" not in studio.call("core.hello")["methods"]  # relayed to the old writer
+        assert old.poll() is None
+        studio.end_input()
+        studio.wait()
+        old.stdin.close()
+        old.wait(timeout=30)
+    finally:
+        if old.poll() is None:
+            old.kill()
+        old.communicate()

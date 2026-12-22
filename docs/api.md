@@ -91,6 +91,13 @@ to `<library>/.heliad.endpoint`, readable only by you on macOS and Linux (not re
 Windows). A connection that does not send the token first is closed. You never need to use this
 socket yourself: start `hfcore serve` and it relays.
 
+A newer core does not relay to an older writer. Before it relays, a second `hfcore serve` asks the writer
+for `core.hello`; if the writer lacks methods this core serves (a Cache Manager from before
+`layer.upgrade`, say), this core asks the writer to end (SIGTERM; on Windows the process is terminated),
+waits up to 15 seconds for the lock, and becomes the writer. The old core's running jobs go back to the
+queue and its staged files stay, so the downloads resume. Clients of the old core (the Mac app) lose it and
+reconnect to this one as relays. Set `HFCORE_TAKEOVER=0` to relay to the older writer instead.
+
 If the lock is held by something that is not serving (`hfcore import`, say), `hfcore serve` waits
 5 seconds for an endpoint, then exits with code 3 and says why.
 
