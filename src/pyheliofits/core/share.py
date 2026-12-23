@@ -22,6 +22,7 @@ import hmac
 import json
 import os
 import secrets
+import signal
 import socket
 import sys
 import threading
@@ -203,6 +204,61 @@ def relay(root: Path, inp: TextIO = sys.stdin, out: TextIO = sys.stdout) -> int:
         return 0
     print("hfcore: the library's writer stopped", file=sys.stderr)
     return 1
+
+
+def writer_hello(root: Path) -> dict | None:
+    """The writer's own core.hello answer, or None when it cannot be reached or does not say."""
+    try:
+        conn = connect(root, wait_s=2.0)
+    except WriterUnavailable:
+        return None
+    try:
+        conn.settimeout(10)
+        conn.sendall(b'{"jsonrpc":"2.0","id":"hfcore-probe","method":"core.hello"}\n')
+        with conn.makefile("rb") as rfile:
+            for raw in rfile:  # notifications may come first
+                try:
+                    msg = json.loads(raw)
+                except ValueError:
+                    continue
+                if isinstance(msg, dict) and msg.get("id") == "hfcore-probe":
+                    result = msg.get("result")
+                    return result if isinstance(result, dict) else None
+    except (OSError, ValueError):
+        pass
+    finally:
+        conn.close()
+    return None
+
+
+def writer_pid(root: Path) -> int | None:
+    try:
+        return int(json.loads((Path(root) / ENDPOINT).read_text(encoding="utf-8"))["pid"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def lacks_methods(root: Path, ours) -> list[str]:
+    """Methods this core serves that the library's running writer does not, [] when the writer
+    has them all or cannot be asked. A writer that lacks some is an older core."""
+    hello = writer_hello(root)
+    methods = hello.get("methods") if hello else None
+    if not isinstance(methods, list):
+        return []
+    return sorted(set(ours) - set(methods))
+
+
+def stop_writer(root: Path, pid: int) -> bool:
+    """Ask the library's writer to end (SIGTERM; TerminateProcess on Windows). Its running
+    jobs go back to the queue the next time a core opens the library, and staged files stay.
+    True when asked; False when the pid is not the writer's or the process is gone."""
+    if pid <= 0 or pid == os.getpid() or writer_pid(root) != pid:
+        return False
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except OSError:
+        return False
+    return True
 
 
 def _handshake_reply(conn: socket.socket) -> bytes:

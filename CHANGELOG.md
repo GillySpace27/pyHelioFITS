@@ -2,6 +2,12 @@
 
 Versions follow `pyproject.toml`. The dates are release dates.
 
+## Unreleased
+
+- `hfcore serve` takes a library over from an older running writer that lacks methods the new core
+  serves, instead of relaying to it (HelioFITS Studio's Use FITS needs `layer.upgrade`). The older
+  writer's jobs resume; `HFCORE_TAKEOVER=0` restores the old relay. See `docs/api.md`.
+
 ## 0.1.0 (2026-11-08, first PyPI release)
 
 The first release under the name `pyheliofits` (import `pyheliofits`, commands `hfcore` and

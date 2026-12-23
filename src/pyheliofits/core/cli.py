@@ -59,6 +59,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 from . import __version__, config, coverage, jobs, layers, sources, upgrade, views
@@ -292,13 +293,51 @@ def _serve(ns) -> int:
     try:
         lib = Library.open(ns.library)
     except LibraryLocked:
-        try:
-            return share.relay(config.load(ns.library).library_root)
-        except share.WriterUnavailable as exc:
-            return _fail(LOCKED, str(exc))
+        root = config.load(ns.library).library_root
+        lib = _take_over(root, ns.library, Server)
+        if lib is None:
+            try:
+                return share.relay(root)
+            except share.WriterUnavailable as exc:
+                return _fail(LOCKED, str(exc))
     with lib:
         Server(lib).serve(shared=True)
     return OK
+
+
+TAKEOVER_WAIT = 15.0  # seconds to wait for an older writer to let go of the library
+
+
+def _take_over(root, library, server_cls):
+    """A newer core takes the library from an older running writer, so a client is not
+    served by a core that lacks what it asks for. The older writer is asked to end only
+    when it lacks methods this core has, and never when HFCORE_TAKEOVER is 0. Its clients
+    (the Mac app, say) lose that core and reconnect to this one as relays. The library
+    when it is now this core's to write, else None and the caller relays as before."""
+    from . import share
+    if os.environ.get("HFCORE_TAKEOVER", "1") == "0":
+        return None
+    probe = Library.open(library, readonly=True)  # read-only takes no lock; only to list our methods
+    try:
+        server = server_cls(probe)
+        ours = list(server.methods)
+        server._pool.shutdown(wait=False)
+    finally:
+        probe.close()
+    missing = share.lacks_methods(root, ours)
+    pid = share.writer_pid(root)
+    if not missing or pid is None or not share.stop_writer(root, pid):
+        return None
+    print(f"hfcore: the writer of this library (pid {pid}) is older and lacks {', '.join(missing)}; "
+          "taking the library over from it", file=sys.stderr)
+    deadline = time.monotonic() + TAKEOVER_WAIT
+    while True:
+        try:
+            return Library.open(library)
+        except LibraryLocked:
+            if time.monotonic() > deadline:
+                return None
+            time.sleep(0.2)
 
 
 def _no_library(ns, out: "Output") -> int:
