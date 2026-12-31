@@ -56,4 +56,4 @@ then `export HFSTUDIO_API=<the file it prints>`. The fake's frames are synthetic
 
 `cache` calls that queue a download (`dataset_upgrade`, `download_enqueue`, `library_refetch`) are run
 to the end in your process and return the finished job; pass `_wait=False` to `cache.call` to queue
-and return, for a separate `hfcore serve` or the app to do.
+and return, for a separate `hfcore serve` or Studio to do.

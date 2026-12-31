@@ -3,7 +3,7 @@
 A writable Library is the only writer. It holds an exclusive lock on the library
 root so a second HelioFITS Core process cannot write at the same time. A read-only
 Library (Library.open(readonly=True)) takes no lock and cannot change anything,
-so scripts and read commands keep working while the Mac app's core is running.
+so scripts and read commands keep working while Studio's core is running.
 """
 
 from __future__ import annotations
@@ -249,7 +249,7 @@ class Library:
         return cls(config.load(library_root), readonly=readonly)
 
     def make_default(self) -> Path:
-        """Point Studio, the Mac app and scripts at this library."""
+        """Point Studio and scripts at this library."""
         return config.write(self.cfg, db.SCHEMA_VERSION)
 
     def _require_writer(self) -> None:

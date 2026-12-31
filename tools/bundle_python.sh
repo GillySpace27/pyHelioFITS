@@ -1,9 +1,8 @@
 #!/bin/bash
-# A relocatable Python with HelioFITS Core and its archive clients installed, for make_app.sh
-# and for HelioFITS Studio's macOS app (its release/deploy_release.sh):
+# A relocatable Python with HelioFITS Core and its archive clients installed, for HelioFITS Studio's
+# macOS app (its release/deploy_release.sh):
 #
-#   app/tools/bundle_python.sh                 # writes app/build/python
-#   PYTHON_DIR=build/python SIGN_IDENTITY="Developer ID Application: " app/tools/make_app.sh
+#   tools/bundle_python.sh                 # writes build/python; OUT=DIR names another folder
 #
 # The Python is a python-build-standalone "install_only" build for this Mac's
 # architecture (latest release on GitHub, astral-sh/python-build-standalone),
@@ -19,7 +18,7 @@ case "$(uname -m)" in
     x86_64) TRIPLE=x86_64-apple-darwin ;;
     *) echo "unsupported architecture $(uname -m)" >&2; exit 1 ;;
 esac
-REPO_ROOT="$(cd .. && pwd)"
+REPO_ROOT="$(pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 

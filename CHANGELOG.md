@@ -4,6 +4,9 @@ Versions follow `pyproject.toml`. The dates are release dates.
 
 ## Unreleased
 
+- The HelioFITS Cache Manager Mac app is retired: HelioFITS Studio and `hfcore` do what it did, in the same library. It was
+  never released. Its source is in `archive/cache-manager-app/`, and the scripts that build the Python HelioFITS
+  Studio carries moved from `app/tools/` to `tools/`. Nothing in the package changes.
 - `hfcore serve` takes a library over from an older running writer that lacks methods the new core
   serves, instead of relaying to it (HelioFITS Studio's Use FITS needs `layer.upgrade`). The older
   writer's jobs resume; `HFCORE_TAKEOVER=0` restores the old relay. See `docs/api.md`.

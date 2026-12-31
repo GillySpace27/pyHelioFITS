@@ -1,6 +1,6 @@
 # HelioFITS Core API
 
-Everything the HelioFITS Cache Manager app and HelioFITS Studio do with a library goes through one interface:
+Everything HelioFITS Studio does with a library goes through one interface:
 `hfcore serve`, which speaks JSON-RPC 2.0 over its stdin and stdout. Scripts can use it the same
 way. `hfcore api` prints the list below from the installed core, and `hfcore api METHOD` prints
 one entry; this page is the full reference.
@@ -81,7 +81,7 @@ core.wait()
 ## Several clients on one library
 
 The first `hfcore serve` on a library holds its lock and is the writer. A second `hfcore serve` on
-the same library (Studio while the HelioFITS Cache Manager app is open, say) does not fail: it relays its client's
+the same library (Studio while a script has one open, say) does not fail: it relays its client's
 lines to the writer. Every client gets its own replies, and every client hears every
 notification, so a download started from one shows its progress in all of them. When the
 writer's own client leaves, the writer keeps running until the last relay has gone.
@@ -92,10 +92,10 @@ Windows). A connection that does not send the token first is closed. You never n
 socket yourself: start `hfcore serve` and it relays.
 
 A newer core does not relay to an older writer. Before it relays, a second `hfcore serve` asks the writer
-for `core.hello`; if the writer lacks methods this core serves (a Cache Manager from before
+for `core.hello`; if the writer lacks methods this core serves (one from before
 `layer.upgrade`, say), this core asks the writer to end (SIGTERM; on Windows the process is terminated),
 waits up to 15 seconds for the lock, and becomes the writer. The old core's running jobs go back to the
-queue and its staged files stay, so the downloads resume. Clients of the old core (the Mac app) lose it and
+queue and its staged files stay, so the downloads resume. Clients of the old core lose it and
 reconnect to this one as relays. Set `HFCORE_TAKEOVER=0` to relay to the older writer instead.
 
 If the lock is held by something that is not serving (`hfcore import`, say), `hfcore serve` waits
@@ -243,7 +243,7 @@ under `.thumbs/`. Answers in the background.
 
 Params: `start=None, end=None, bins=240, dataset_keys=None, instrument=None, wavelength=None,
 wavelength_max=None`. Per dataset, how many current observations fall in each of `bins` equal
-bins of the range (the app's Timeline). Without `start` or `end`, the library's own span.
+bins of the range (for a timeline). Without `start` or `end`, the library's own span.
 
     {"start": "2025-09-21T00:00:00.000", "end": "2025-09-22T00:00:00.000", "bins": 4, "bin_seconds": 21600.0,
      "datasets": [{"dataset_key": "sdo/aia/-/-/1/193", "label": "SDO AIA 193 Å L1", "instrument": "AIA",
@@ -591,7 +591,7 @@ in anything that has to find a dataset again.
 In the examples below the uid is an illustration, not a real one.
 
 The link form is `hfcore://dataset/<dataset_uid>?start=<iso>&end=<iso>` (start and end optional).
-The Mac app opens it by selecting the dataset; [`link.parse`](#linkparse) reads one.
+[`link.parse`](#linkparse) reads one.
 
 ### `dataset.get`
 

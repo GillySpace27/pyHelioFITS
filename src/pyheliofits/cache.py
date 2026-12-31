@@ -31,7 +31,7 @@ def call(method: str, _wait: bool = True, **params: Any) -> Any:
     """Run one Core method. A method that queues a download (download.enqueue, dataset.upgrade,
     library.refetch) is run to the end here, because nothing else in this process would run it;
     the result is the finished job. Pass `_wait=False` to get the queued job back instead (a
-    separate `hfcore serve` or the Cache Manager app then does the work)."""
+    separate `hfcore serve` or HelioFITS Studio then does the work)."""
     lib = _open()
     server = rpc.Server(lib, out=io.StringIO())
     try:

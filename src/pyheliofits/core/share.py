@@ -6,7 +6,7 @@ app is open, say), that core cannot take the lock, so instead of failing it
 becomes a relay: it connects to the writer over a local socket and passes its
 client's lines through unchanged. The writer answers each client on its own
 connection and sends every notification (download and ingest progress) to all
-of them, so a download started from Studio shows in the Mac app too.
+of them, so a download started from a script shows in Studio too.
 
 The writer listens on 127.0.0.1 at a port it picks, and writes the port and a
 random token to <root>/.heliad.endpoint, readable only by its owner (on POSIX).

@@ -20,10 +20,10 @@ What this package is not: HelioFITS Studio (the desktop viewer) and HelioFITS Pe
 Quick Look plugin) are separate downloads at <https://gilly.space>. This package is what a script,
 notebook or LLM client uses to work with the same library those two read.
 
-Three names from before HelioFITS Core was renamed are kept on purpose, and only these: the
+Two names from before HelioFITS Core was renamed are kept on purpose, and only these: the
 library's `.heliad.lock` and `.heliad.endpoint` files (the core HelioFITS Studio bundles and this
-one must find the same lock), the `heliad_*` keys of the processing record (a published format,
-append-only), and the Cache Manager app's bundle id.
+one must find the same lock), and the `heliad_*` keys of the processing record (a published format,
+append-only).
 
 Status: core library, CONNECT import validated on real files; Fido downloads (AIA 193
 through VSO) run against the real archives; the JSOC export route written but not yet run.
@@ -46,13 +46,14 @@ through VSO) run against the real archives; the JSOC export route written but no
   (some files stored) or failed; records a VSO mirror cannot serve are asked for from the
   next one (setting `vso_mirrors`), and a retry fetches only what is still missing.
 - **Thumbnails**: `hfcore thumb FILE_ID` renders a greyscale preview into `.thumbs/`, once per file
-  and size (the app's grid uses 256 px, its frame viewer 1024 px); deleting a file removes them all.
+  and size (256 px, or the size asked for); deleting a file removes them all.
 - **Coverage**: `library.coverage` counts each dataset's observations in equal bins of a range,
-  for the app's Timeline; an archive search returns its records' times binned the same way
+  for a timeline; an archive search returns its records' times binned the same way
   (JSOC's TAI record times moved to UTC), so the two can be drawn one above the other.
 - **Links**: `hfcore://search?...` and `hfcore://get?...` carry a query (the same field names)
-  from another program to the HelioFITS Cache Manager app, and `hfcore://dataset/<uid>?start=&end=` names one
-  dataset over a range; `link.parse` reads either.
+  from one program to another, and `hfcore://dataset/<uid>?start=&end=` names one
+  dataset over a range; `link.parse` reads either. No program is registered to open them: the Mac app that was is retired
+  (`archive/README.md`).
 - **Cache editing**: `reject` sets bad frames aside (readers stop seeing them), `refetch` asks
   the archive again for one, `cadences` compares a dataset's cadence with the archive's, and
   `upgrade` fetches only the frames a dataset lacks. Each is a command and a method.
@@ -88,7 +89,7 @@ own form, `2025-09-21T16:00:00.000` UTC.
 
 ## API
 
-Programs (the HelioFITS Cache Manager app, HelioFITS Studio, your scripts) change a library through
+Programs (HelioFITS Studio, your scripts) change a library through
 `hfcore serve`, which speaks JSON-RPC 2.0 over stdin and stdout. `hfcore api` lists every
 method and notification with its params; `hfcore api METHOD` shows one. The full reference,
 with examples, error codes and how several clients share one library, is
