@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Remove what a bundled Python never runs: test suites, pip, IDLE and C headers.
 
-    python3 app/tools/trim_python.py <python dir>
+    python3 tools/trim_python.py <python dir>
 
 Run after HelioFITS Core is installed, by bundle_python.sh (the Mac) and by HelioFITS Studio's
 release/bundle_core.py (Windows, Linux), so every package is trimmed the same way. Saves about

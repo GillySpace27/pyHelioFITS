@@ -1,4 +1,4 @@
-"""Small preview images of stored files, for the Mac app's lists and Studio's cache tab.
+"""Small preview images of stored files, for Studio's cache tab.
 
 A thumbnail is a greyscale PNG at most `size` pixels on its long side, cached
 under <library>/.thumbs by the file's SHA-256, so it is made once per file
@@ -87,7 +87,7 @@ def ensure(root: Path, path: Path, sha256: str, size: int = DEFAULT_SIZE) -> Pat
         return out
     png = encode_png(scale(downsample(image_data(path), size)))
     out.parent.mkdir(parents=True, exist_ok=True)
-    # One name per thread: the app's grid and frame viewer can ask for the same preview at once.
+    # One name per thread: two views can ask for the same preview at once.
     tmp = out.with_name(f"{out.name}.{os.getpid()}.{threading.get_ident()}.part")
     tmp.write_bytes(png)
     os.replace(tmp, out)

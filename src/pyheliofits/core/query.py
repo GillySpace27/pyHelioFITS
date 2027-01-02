@@ -13,7 +13,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 URL_SCHEME = "hfcore"
 URL_SCHEMES = (URL_SCHEME,)
-URL_ACTIONS = ("search", "get")  # open the app's search filled in, or also start the download
+URL_ACTIONS = ("search", "get")  # a search filled in, or also start the download
 _NUMBERS = {"wavelength", "wavelength_max", "sample_s"}
 
 
@@ -44,7 +44,7 @@ class Query:
         return cls(**data)
 
     def to_url(self, action: str = "search") -> str:
-        """A hfcore:// link to this query, which Studio opens to hand a search to the app:
+        """A hfcore:// link to this query, which one program opens to hand a search to another:
         hfcore://search?start=2025-09-21T16:00:00&end=...&instrument=AIA&wavelength=193"""
         if action not in URL_ACTIONS:
             raise ValueError(f"action must be one of {URL_ACTIONS}")

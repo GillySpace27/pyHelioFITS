@@ -1,7 +1,7 @@
 """Coverage: how many observations fall in each slice of a time range.
 
-The app's Timeline draws every dataset on one time axis from this, and its search
-pane draws what the archives hold beside what the library holds, so both sides
+A timeline can draw every dataset on one time axis from this, and a search
+draws what the archives hold beside what the library holds, so both sides
 are binned here, by the same rule: [start, end] cut into equal bins, an
 observation exactly at end counted in the last bin.
 

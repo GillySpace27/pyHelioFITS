@@ -1,4 +1,4 @@
-"""What the Mac app and Studio need from the core: thumbnails and hfcore:// links."""
+"""What Studio and other programs need from the core: thumbnails and hfcore:// links."""
 
 import io
 import json

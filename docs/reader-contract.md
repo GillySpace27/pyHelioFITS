@@ -81,28 +81,15 @@ Re-run the queries when the Add Layer dialog opens or regains focus. A path read
 earlier can disappear after a delete: treat a missing file as "gone from the
 library", re-read, and do not cache paths across dialog openings.
 
-## Studio before and after the HelioFITS Cache Manager app (decision 9, staged)
+## Studio and the library
 
-Studio's own download buttons stay until the HelioFITS Cache Manager app exists, so Studio is never
-left unable to get data.
+If a library is found as above, Studio's New Image Layer window lists it in the Local FITS Library tab, read from
+`current_files` (grouped by `dataset_key`, shown by `label`, counted against the master time range). Studio's reader is
+`org.helioviewer.jhv.io.FitsLibrary`, checked by `extra/test/FitsLibraryCheck.java`. Studio finds and downloads data
+itself, and hands each FITS download to the core it carries (`ingest.path`). With no library, Studio works without one.
 
-1. **Now:** if a library is found as above, the new-layer dialog adds a "HelioFITS Core
-   library" tab read from `current_files` (grouped by `dataset_key`, shown by `label`,
-   counted against the master time range). Studio's existing download buttons are
-   unchanged. With no library, the dialog is exactly as it is today. Studio's reader is
-   `org.helioviewer.jhv.io.FitsLibrary`, checked by `extra/test/FitsLibraryCheck.java`.
-2. **When the HelioFITS Cache Manager app ships:** the dialog shows "Open in HelioFITS Cache Manager" only when the
-   app is installed. The app's bundle id is `io.github.gillyspace27.heliad` (kept through the
-   rename: a bundle id is never changed), and it handles `hfcore://search?...` and
-   `hfcore://get?...` links whose parameters are the query's
-   fields (`start`, `end`, `instrument`, `wavelength`, `sample_s`, ...; see
-   `Query.to_url`). Studio opens such a link to hand a search to the app; a `get` link
-   shows the search with a Download button rather than downloading unasked.
-3. ~~**Last:** Studio's download buttons are removed once the app is installed and
-   detected, so every search, download and delete goes through HelioFITS Core.~~
-   **Withdrawn on 2026-10-20 by Gilly.** Studio keeps every download function, and
-   HelioFITS Core manages and upgrades the cache (rejecting frames, refetching one,
-   densifying a dataset).
+A separate Mac app, the HelioFITS Cache Manager, was planned to take over searching and downloading (decision 9). That was
+withdrawn on 2026-10-20, and the app was retired on 2026-12-30 before any release (`archive/README.md`).
 
 Studio keeps JPIP streaming from Helioviewer (decision 10): it is viewing rather than
 downloading, and none of these steps touches it.

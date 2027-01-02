@@ -2,7 +2,7 @@
 
 What `pip install pyheliofits[archives]` brought into a clean virtual environment on 2026-10-18
 (Python 3, Linux), as reported by pip-licenses from each package's metadata. This is an
-inventory for deciding what the Mac app can bundle, not legal advice.
+inventory for deciding what an app can bundle, not legal advice.
 
 Summary: everything is permissive (BSD, MIT, Apache, PSF) except two MPL-2.0 packages,
 and one package whose wheel declares no licence.

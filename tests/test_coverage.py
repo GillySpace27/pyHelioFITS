@@ -1,4 +1,4 @@
-"""Coverage for the app's Timeline and search pane, and the list of views."""
+"""Coverage for a timeline and a search, and the list of views."""
 
 import io
 import json

@@ -1,6 +1,6 @@
 """JSON-RPC 2.0 over newline-delimited JSON on stdin/stdout.
 
-This is how the Mac app (and anything else) asks the core to act. One request
+This is how Studio (and anything else) asks the core to act. One request
 per line in, one response per line out; progress arrives as notifications
 (a "method" and no "id"). The core answers requests in order, except the slow
 ones in BACKGROUND (an archive search, rendering a thumbnail), which run on a

@@ -1,4 +1,4 @@
-"""Two clients on one library, as when Studio starts a core while the Mac app is open.
+"""Two clients on one library, as when Studio starts a core while another program has one.
 
 The first `hfcore serve` holds the library's lock and is its one writer. A second
 one, finding the lock taken, relays its client's requests to the writer, so both

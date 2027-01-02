@@ -47,8 +47,8 @@ archive failing); 2 bad arguments, an id or key the library does not have, or no
 library where one was expected; 3 the library is locked by another core that is
 not serving it.
 
-Commands that only read open the library read-only, so they work while the
-Mac app (or another core) holds it. --library never changes the default
+Commands that only read open the library read-only, so they work while
+Studio (or another core) holds it. --library never changes the default
 library; init does.
 """
 
@@ -312,7 +312,7 @@ def _take_over(root, library, server_cls):
     """A newer core takes the library from an older running writer, so a client is not
     served by a core that lacks what it asks for. The older writer is asked to end only
     when it lacks methods this core has, and never when HFCORE_TAKEOVER is 0. Its clients
-    (the Mac app, say) lose that core and reconnect to this one as relays. The library
+    (Studio, say) lose that core and reconnect to this one as relays. The library
     when it is now this core's to write, else None and the caller relays as before."""
     from . import share
     if os.environ.get("HFCORE_TAKEOVER", "1") == "0":
